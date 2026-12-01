@@ -8,10 +8,9 @@ researcher ──▶ analyst ──▶ writer
 ```
 
 - OpenTelemetry (`otel` feature) でスパン／メトリクスを出力
-- Amazon Bedrock AgentCore Runtime の HTTP 契約（`POST /invocations`, `GET /ping`, `0.0.0.0:8080`）で待ち受け可能
+- 公式の [Amazon Bedrock AgentCore SDK for Rust](https://github.com/aws/bedrock-agentcore-sdk-rust)（`bedrock-agentcore` 0.1.0）で AgentCore Runtime の HTTP 契約（`POST /invocations`, `GET /ping`, `0.0.0.0:8080`）を提供
 
-> AgentCore Runtime は Rust を公式にはサポート対象として記載していません。
-> 本サンプルは「custom agent（任意のコンテナ）」の契約に合わせたもので、実環境へのデプロイは未検証です。
+> `strands` と `bedrock-agentcore` はどちらも 0.1.0 で、今後の更新で API が変わる可能性があります。
 
 ## 必要なもの
 
@@ -40,10 +39,11 @@ curl -X POST localhost:8080/invocations \
 
 | エンドポイント | 内容 |
 |---|---|
-| `GET /ping` | `{"status":"Healthy"}` |
+| `GET /ping` | `{"status":"Healthy","time_of_last_update":...}`（SDK が応答） |
 | `POST /invocations` | `{"prompt": "..."}` または `{"input": {"prompt": "..."}}` を受け取り、`{"response": "<レポート>", "status": "success"}` を返す |
 
-`X-Amzn-Bedrock-AgentCore-Runtime-Session-Id` ヘッダーの値は、全スパンの `session.id` 属性に入ります。
+- `X-Amzn-Bedrock-AgentCore-Runtime-Session-Id` ヘッダー（または本文の `sessionId`）が **必須** です。Runtime からの呼び出しには必ず付きますが、ローカルで curl するときは付けてください（ないと `400`）。値は全スパンの `session.id` 属性に入ります。
+- `Content-Type` は確認されません。本文が JSON でなければ `400 Invalid JSON`、形が合わなければ `400 Invalid request body format`、パイプラインが失敗すると `500` が返ります。
 
 ## 環境変数
 
