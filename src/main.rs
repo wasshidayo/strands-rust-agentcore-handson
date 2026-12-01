@@ -13,7 +13,7 @@
 //!   OTEL_RESOURCE_ATTRIBUTES      service.name などのリソース属性
 //!   STRANDS_OTEL_CONSOLE=1        スパンを標準出力にも出す（動作確認用）
 //!   STRANDS_MOCK=1                Bedrock を呼ばずモックモデルで動かす（オフライン確認用）
-//!   STRANDS_MODEL_ID              Bedrock のモデルID（デフォルト global.anthropic.claude-sonnet-4-6）
+//!   STRANDS_MODEL_ID              Bedrock のモデルID（デフォルト jp.anthropic.claude-sonnet-4-6）
 //!   PORT                          serve の待ち受けポート（デフォルト 8080）
 //!
 //! 注意: OTEL_SERVICE_NAME は設定しないこと。Rust SDK ではトレーサーのスコープ名が
@@ -28,7 +28,8 @@ use strands::telemetry::{MeterConfig, TelemetryExporters, TracerConfig, setup_me
 use strands::testing::MockModel;
 
 /// STRANDS_MODEL_ID が未設定のときに使う Bedrock のモデルID。
-const DEFAULT_MODEL: &str = "global.anthropic.claude-sonnet-4-6";
+/// jp. の推論プロファイルは東京 (ap-northeast-1) と大阪 (ap-northeast-3) にだけルーティングされる。
+const DEFAULT_MODEL: &str = "jp.anthropic.claude-sonnet-4-6";
 
 const RESEARCHER_PROMPT: &str = "あなたはリサーチャーです。事実のみを簡潔な箇条書きで返してください。";
 const ANALYST_PROMPT: &str = "あなたはアナリストです。入力を分析し、論点・メリット・リスクを整理してください。";

@@ -222,14 +222,18 @@ cat response.json
 
 ### 6-1. モデルを使えるようにする
 
-- デフォルトのモデルは `global.anthropic.claude-sonnet-4-6` です。
-  **Claude Sonnet 4.6 は Anthropic の初回利用フォーム（FTU）の提出が必要**です。
-  Bedrock コンソールのモデルカタログ（Anthropic）からフォームを提出してください。
-- Claude Opus 4.7 以降のモデルはフォーム不要です。別のモデルを使う場合は、環境変数 `STRANDS_MODEL_ID` にモデルID（推論プロファイルID）を設定します。
+- デフォルトのモデルは **`jp.anthropic.claude-sonnet-4-6`**（日本の推論プロファイル）です。
+  `jp.` の推論プロファイルは、リクエストを **東京（ap-northeast-1）と大阪（ap-northeast-3）にだけ** ルーティングするため、推論処理が日本国内で完結します。
+  （`global.` は世界中のリージョンにルーティングされるため、本ハンズオンでは使いません）
+- **Claude Sonnet 4.6 は Anthropic の初回利用フォーム（FTU）の提出が必要**です。
+  Bedrock コンソール（東京リージョン）のモデルカタログ（Anthropic）からフォームを提出してください。
+- フォームを出したくない場合は、フォーム不要の Claude Opus 4.7 の日本プロファイル `jp.anthropic.claude-opus-4-7` を、環境変数 `STRANDS_MODEL_ID` に設定して使えます。
+  モデルを変えるときも、必ず **`jp.` で始まるID** を指定してください。
 
 ### 6-2. 実行ロールに Bedrock の権限を付ける
 
-`global.*` の推論プロファイル経由でモデルを呼ぶため、推論プロファイルとモデルの両方を許可します。
+`jp.*` の推論プロファイル経由でモデルを呼ぶため、**東京の推論プロファイル** と、**東京・大阪のモデル** の両方を許可します。
+条件（`bedrock:InferenceProfileArn`）により、モデルは `jp.` の推論プロファイル経由でしか呼べないようにしています。
 
 1. **IAM** → **ロール** → 手順 4 で作成された実行ロール（`AmazonBedrockAgentCoreRuntimeDefaultServiceRole-...` など）を開く
 2. **許可を追加** → **インラインポリシーを作成** → **JSON** に以下を貼り付け（`<アカウントID>` は `<` `>` ごと自分のアカウントIDに置き換え）
@@ -239,19 +243,38 @@ cat response.json
   "Version": "2012-10-17",
   "Statement": [
     {
+      "Sid": "InvokeJapanInferenceProfile",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream"
+      ],
+      "Resource": "arn:aws:bedrock:ap-northeast-1:<アカウントID>:inference-profile/jp.*"
+    },
+    {
+      "Sid": "InvokeModelsInJapanViaJpProfile",
       "Effect": "Allow",
       "Action": [
         "bedrock:InvokeModel",
         "bedrock:InvokeModelWithResponseStream"
       ],
       "Resource": [
-        "arn:aws:bedrock:*::foundation-model/*",
-        "arn:aws:bedrock:*:<アカウントID>:inference-profile/*"
-      ]
+        "arn:aws:bedrock:ap-northeast-1::foundation-model/*",
+        "arn:aws:bedrock:ap-northeast-3::foundation-model/*"
+      ],
+      "Condition": {
+        "StringLike": {
+          "bedrock:InferenceProfileArn": "arn:aws:bedrock:ap-northeast-1:<アカウントID>:inference-profile/jp.*"
+        }
+      }
     }
   ]
 }
 ```
+
+> **補足**: 実行ロールを自動作成した場合、既定のポリシーに Bedrock の広い権限が含まれていることがあります。
+> 日本国内に限定したい場合は、ロールの既定ポリシーに `bedrock:InvokeModel*` が含まれていないか確認し、含まれていれば外してください。
+> モデルID を `jp.` にしている限り、推論は東京・大阪でのみ行われます（IAM はモデルIDの指定ミスを防ぐための追加の制限です）。
 
 3. **次へ** → ポリシー名: `bedrock-invoke-strands-workflow-sample`（必須） → **ポリシーの作成**
 

@@ -16,7 +16,7 @@ researcher ──▶ analyst ──▶ writer
 ## 必要なもの
 
 - Rust 1.96 以上（`rust-toolchain.toml` で固定）
-- 実行時は AWS 認証情報と Bedrock のモデル `global.anthropic.claude-sonnet-4-6` へのアクセス権
+- 実行時は AWS 認証情報と Bedrock のモデル `jp.anthropic.claude-sonnet-4-6` へのアクセス権
 
 ## ローカル実行
 
@@ -54,7 +54,7 @@ curl -X POST localhost:8080/invocations \
 | `OTEL_RESOURCE_ATTRIBUTES` | `service.name=report-pipeline` などのリソース属性 |
 | `STRANDS_OTEL_CONSOLE=1` | スパンを標準出力にも出す |
 | `STRANDS_MOCK=1` | Bedrock を呼ばずモックモデルで動かす |
-| `STRANDS_MODEL_ID` | Bedrock のモデルID（デフォルト `global.anthropic.claude-sonnet-4-6`） |
+| `STRANDS_MODEL_ID` | Bedrock のモデルID（デフォルト `jp.anthropic.claude-sonnet-4-6`） |
 | `PORT` | `serve` の待ち受けポート（デフォルト 8080） |
 
 > **`OTEL_SERVICE_NAME` は設定しないでください。**
