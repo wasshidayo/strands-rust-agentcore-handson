@@ -67,7 +67,7 @@ curl -X POST localhost:8080/invocations \
 ローカルに Docker がない場合は、コンソールと CodeBuild でビルドする [HANDSON.md](HANDSON.md) の手順を使ってください。
 
 ```bash
-REGION=us-west-2
+REGION=ap-northeast-1
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 REPO=strands-workflow-sample
 IMAGE=$ACCOUNT.dkr.ecr.$REGION.amazonaws.com/$REPO:latest

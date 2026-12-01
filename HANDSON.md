@@ -29,7 +29,7 @@
 
 | 項目 | 値（本手順の例） |
 |---|---|
-| リージョン | `ap-northeast-1`（東京）。AgentCore Runtime が使えるリージョンを選び、**全手順で同じリージョン**にする |
+| リージョン | `ap-northeast-1`（東京）。マネコン右上のリージョンを **アジアパシフィック (東京)** にし、**全手順で東京リージョン**を使う |
 | アップロードする zip | `strands-workflow-sample.zip`（`./make-upload-zip.sh` で作成。ファイルが zip のルートにあること） |
 | ECR リポジトリ名 | `strands-workflow-sample`（`buildspec.yml` の `IMAGE_REPO_NAME` と一致させる） |
 | Runtime 名 | `strands_workflow_sample`（英数字とアンダースコアのみ） |
@@ -47,7 +47,7 @@ Cargo.toml  Cargo.lock  rust-toolchain.toml  Dockerfile  .dockerignore  buildspe
 1. コンソールで **Amazon ECR** を開く → **プライベートリポジトリ** → **リポジトリを作成**
 2. リポジトリ名: `strands-workflow-sample`
 3. その他はデフォルトのまま **作成**(右下)
-4. 画面遷移後、作成したリポジトリの **URI** をメモ（例: `123456789012.dkr.ecr.us-west-2.amazonaws.com/strands-workflow-sample`）
+4. 画面遷移後、作成したリポジトリの **URI** をメモ（例: `123456789012.dkr.ecr.ap-northeast-1.amazonaws.com/strands-workflow-sample`）
 
 ---
 
@@ -155,7 +155,7 @@ Cargo.toml  Cargo.lock  rust-toolchain.toml  Dockerfile  .dockerignore  buildspe
 >
 > ```bash
 > aws bedrock-agentcore-control create-agent-runtime \
->   --region us-west-2 \
+>   --region ap-northeast-1 \
 >   --agent-runtime-name strands_workflow_sample \
 >   --role-arn arn:aws:iam::<アカウントID>:role/<実行ロール名> \
 >   --agent-runtime-artifact '{"containerConfiguration":{"containerUri":"<ECRのURI>:latest"}}' \
