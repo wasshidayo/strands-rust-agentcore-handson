@@ -1,0 +1,43 @@
+# AWS CodeBuild 用。ARM 環境で Docker イメージをビルドし、ECR に push する。
+#
+# 前提:
+#   - 環境タイプ: ARM / イメージ: aws/codebuild/amazonlinux-aarch64-standard:4.0
+#   - 特権モード（Privileged）: 有効
+#   - サービスロールに ECR への push 権限があること
+version: 0.2
+
+env:
+  variables:
+    IMAGE_REPO_NAME: strands-workflow-sample
+    IMAGE_TAG: latest
+
+phases:
+  pre_build:
+    commands:
+      # AgentCore Runtime は ARM64 のイメージを動かすため、ARM 環境以外ならここで止める
+      - |
+        ARCH=$(uname -m)
+        echo "Build host architecture: $ARCH"
+        if [ "$ARCH" != "aarch64" ]; then
+          echo "ERROR: CodeBuild の環境タイプが ARM ではありません ($ARCH)。プロジェクトの環境で ARM と aarch64 のイメージを選んでください。"
+          exit 1
+        fi
+      - ACCOUNT_ID=$(echo "$CODEBUILD_BUILD_ARN" | cut -d':' -f5)
+      - REGISTRY="$ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
+      - REPO_URI="$REGISTRY/$IMAGE_REPO_NAME"
+      - echo "Logging in to $REGISTRY"
+      - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+  build:
+    commands:
+      - echo "Building $REPO_URI:$IMAGE_TAG"
+      - docker build -t "$REPO_URI:$IMAGE_TAG" .
+      - docker push "$REPO_URI:$IMAGE_TAG"
+  post_build:
+    commands:
+      # post_build はビルド失敗時も実行されるため、成功したときだけ URI を表示する
+      - |
+        if [ "$CODEBUILD_BUILD_SUCCEEDING" = "1" ]; then
+          echo "IMAGE_URI=$REPO_URI:$IMAGE_TAG"
+        else
+          echo "ビルドに失敗したため、イメージは push されていません。"
+        fi
